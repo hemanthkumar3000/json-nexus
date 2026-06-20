@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Nexus - Premium JSON Formatter & Converter</title>
+    
+    <!-- Meta Tags for SEO -->
+    <meta name="description" content="A premium, fast, and feature-rich online JSON Formatter, validator, and converter. Clean and edit JSON instantly. Built for developer productivity.">
+    <meta name="keywords" content="json formatter, json validator, json converter, yaml to json, xml to json, json to csv, json beautifier">
+    <meta name="author" content="KOTA HEMANTH KUMAR">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- App Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i data-lucide="braces"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>JSON <span class="gradient-text">Nexus</span></h1>
+                    <p class="tagline">Format, validate, query, and convert JSON instantly</p>
+                </div>
+            </div>
+            
+            <!-- Quick Info Bar (Stats) -->
+            <div class="stats-bar" id="statsBar">
+                <div class="stat-item">
+                    <span class="stat-label">Size</span>
+                    <span class="stat-value" id="statSize">0 B</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Max Depth</span>
+                    <span class="stat-value" id="statDepth">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Keys</span>
+                    <span class="stat-value" id="statKeys">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Lines</span>
+                    <span class="stat-value" id="statLines">1</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Section -->
+        <main class="workspace">
+            <!-- Left Panel: Input Editor -->
+            <section class="panel editor-panel" id="dropZone">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i data-lucide="file-code" class="title-icon"></i>
+                        <h2>Input JSON</h2>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn btn-secondary" id="btnSample" title="Load sample JSON data">
+                            <i data-lucide="sparkles"></i> Load Sample
+                        </button>
+                        <label for="fileUpload" class="btn btn-secondary cursor-pointer" title="Upload a JSON file">
+                            <i data-lucide="upload"></i> Upload File
+                            <input type="file" id="fileUpload" accept=".json,.txt" class="hidden">
+                        </label>
+                        <button class="btn btn-danger" id="btnClear" title="Clear all editor contents">
+                            <i data-lucide="trash-2"></i> Clear
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="editor-wrapper">
+                    <div class="line-numbers" id="lineNumbers">1</div>
+                    <textarea class="editor-textarea" id="jsonInput" placeholder="Paste your raw JSON, stringified JSON, or drag and drop a file here..." spellcheck="false"></textarea>
+                    
+                    <div class="drag-overlay" id="dragOverlay">
+                        <div class="drag-message">
+                            <i data-lucide="file-down" class="drag-icon"></i>
+                            <h3>Drop your JSON file here</h3>
+                            <p>Supports .json and .txt files</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Validation Status / Error Banner -->
+                <div class="validation-banner success" id="validationBanner">
+                    <i data-lucide="check-circle" class="banner-icon"></i>
+                    <span class="banner-message" id="validationMsg">Waiting for input...</span>
+                </div>
+            </section>
+
+            <!-- Middle Panel: Transformation Controllers -->
+            <section class="control-center">
+                <div class="control-group">
+                    <span class="group-label">Formatting</span>
+                    <div class="control-buttons">
+                        <div class="select-wrapper">
+                            <select id="indentSelect" title="Select indentation size">
+                                <option value="2">2 Spaces</option>
+                                <option value="4">4 Spaces</option>
+                                <option value="tab">Tab Indent</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="select-chevron"></i>
+                        </div>
+                        <button class="btn btn-primary" id="btnFormat" title="Format JSON to clean layout">
+                            <i data-lucide="align-left"></i> Format
+                        </button>
+                        <button class="btn btn-secondary" id="btnMinify" title="Remove all whitespace and format compact">
+                            <i data-lucide="minimize-2"></i> Minify
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <span class="group-label">String Escape</span>
+                    <div class="control-buttons">
+                        <button class="btn btn-secondary" id="btnEscape" title="Escape quotes and format into a single-line string">
+                            <i data-lucide="quote"></i> Escape
+                        </button>
+                        <button class="btn btn-secondary" id="btnUnescape" title="Unescape stringified JSON back to valid JSON">
+                            <i data-lucide="code-2"></i> Unescape
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Formatted Output -->
+            <section class="panel viewer-panel">
+                <div class="panel-header">
+                    <div class="tab-selectors">
+                        <button class="tab-btn active" id="tabTree" data-tab="tree">
+                            <i data-lucide="git-fork"></i> Interactive Tree
+                        </button>
+                        <button class="tab-btn" id="tabRaw" data-tab="raw">
+                            <i data-lucide="code"></i> Raw Text
+                        </button>
+                    </div>
+                    <div class="panel-actions">
+                        <div class="search-box-container" id="searchBoxContainer">
+                            <input type="text" id="treeSearch" placeholder="Search keys/values..." class="search-input">
+                            <i data-lucide="search" class="search-icon"></i>
+                            <span class="search-results-count" id="searchResultsCount">0 results</span>
+                        </div>
+                        <div class="select-wrapper" style="width: 140px;">
+                            <select id="convertSelect" title="Convert JSON to other formats">
+                                <option value="" disabled selected>Convert to...</option>
+                                <option value="yaml">YAML</option>
+                                <option value="xml">XML</option>
+                                <option value="csv">CSV</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="select-chevron"></i>
+                        </div>
+                        <button class="btn btn-secondary" id="btnCopy" title="Copy formatted text to clipboard">
+                            <i data-lucide="copy" id="copyIcon"></i> Copy
+                        </button>
+                        <button class="btn btn-secondary" id="btnDownload" title="Download formatted JSON file">
+                            <i data-lucide="download"></i> Save
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Output Area -->
+                <div class="viewer-wrapper">
+                    <!-- Tab 1: Interactive JSON Tree View -->
+                    <div class="viewer-content active" id="treeContainer">
+                        <div class="empty-viewer-message">
+                            <i data-lucide="braces" class="empty-icon"></i>
+                            <h3>Formatted View</h3>
+                            <p>Your interactive formatted JSON tree will appear here after parsing.</p>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Raw Code Code Highlight Area -->
+                    <div class="viewer-content" id="rawContainer">
+                        <div class="raw-code-wrapper">
+                            <pre><code id="rawOutput" class="language-json"></code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer containing developer metadata and mandatory button -->
+        <footer class="app-footer">
+            <div class="footer-meta">
+                <div class="developer-info">
+                    <p>Developer: <strong>KOTA HEMANTH KUMAR</strong></p>
+                    <p>Email: <a href="mailto:kotahemanth1430@gmail.com" class="meta-link">kotahemanth1430@gmail.com</a></p>
+                </div>
+                <div class="tech-stack-info">
+                    <p>Built with Pure HTML5, Custom CSS & Vanilla JS | Hosting: Vercel Free Plan</p>
+                </div>
+            </div>
+            <div class="footer-cta">
+                <a href="https://digitalheroesco.com" target="_blank" rel="noopener noreferrer" class="btn-digital-heroes" id="btnDigitalHeroes">
+                    <span>Built for Digital Heroes</span>
+                    <i data-lucide="external-link"></i>
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <i data-lucide="info" class="toast-icon"></i>
+        <span class="toast-msg">Copied to Clipboard!</span>
+    </div>
+
+    <!-- App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
